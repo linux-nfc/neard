@@ -691,7 +691,7 @@ static void tag_read_cb(uint32_t adapter_idx, uint32_t target_idx, int status)
 	if (!adapter)
 		return;
 
-	if (status < 0) {
+	if (!adapter->tag_link || !adapter->tag_sock) {
 		near_adapter_disconnect(adapter->idx);
 		if (adapter->constant_poll)
 			__near_adapter_start_poll(adapter);
@@ -758,14 +758,10 @@ static int adapter_add_tag(struct near_adapter *adapter, uint32_t target_idx,
 	}
 
 	err = __near_tag_read(tag, tag_read_cb);
-	if (err < 0) {
-		near_error("Could not read the tag");
+	DBG("err %i", err);
 
-		near_adapter_disconnect(adapter->idx);
-		__near_adapter_remove_target(adapter->idx, target_idx);
-	}
-
-	return err;
+	// ignore NDEF read errors, this can still be a functioning non-NDEF tag
+	return 0;
 }
 
 static int adapter_add_device(struct near_adapter *adapter,
