@@ -3505,7 +3505,7 @@ static struct near_ndef_message *near_ndef_prepare_mime_payload_record(
 
 static struct near_ndef_message *build_mime_record(DBusMessageIter *msg)
 {
-	DBusMessageIter iter, arr_iter;
+	DBusMessageIter arr_iter;
 	char *key, *mime_str, *ssid, *passphrase;
 
 	DBG("");
@@ -3568,7 +3568,7 @@ static struct near_ndef_message *build_mime_record(DBusMessageIter *msg)
 				int payload_len;
 
 				DBG("mime string %s", mime_str);
-				dbus_message_iter_recurse(&iter, &payload_iter);
+				dbus_message_iter_recurse(msg, &payload_iter);
 				if (!get_mime_payload_data(payload_iter,
 							&payload, &payload_len))
 					return NULL;
