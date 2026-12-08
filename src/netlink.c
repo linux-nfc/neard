@@ -524,7 +524,8 @@ static int get_targets_handler(struct nl_msg *n, void *arg)
 	uint32_t adapter_idx, target_idx, protocols;
 	uint16_t sens_res = 0;
 	uint8_t sel_res = 0;
-	uint8_t nfcid[NFC_MAX_NFCID1_LEN], nfcid_len;
+	uint8_t nfcid[NFC_MAX_NFCID1_LEN], nfcid_len = 0;
+	uint8_t sensb_len = 0;
 	uint8_t iso15693_dsfid = 0;
 	uint8_t iso15693_uid_len, iso15693_uid[NFC_MAX_ISO15693_UID_LEN];
 
@@ -549,8 +550,12 @@ static int get_targets_handler(struct nl_msg *n, void *arg)
 		if (nfcid_len <= NFC_MAX_NFCID1_LEN)
 			memcpy(nfcid, nla_data(attrs[NFC_ATTR_TARGET_NFCID1]),
 								nfcid_len);
-	} else {
-		nfcid_len = 0;
+	} else if (attrs[NFC_ATTR_TARGET_SENSB_RES]) {
+		sensb_len = nla_len(attrs[NFC_ATTR_TARGET_SENSB_RES]);
+		if (sensb_len >= NFC_SENSB_NFCID_LEN) {
+			nfcid_len = NFC_SENSB_NFCID_LEN;
+			memcpy(nfcid, nla_data(attrs[NFC_ATTR_TARGET_SENSB_RES]), nfcid_len);
+		}
 	}
 
 	if (attrs[NFC_ATTR_TARGET_ISO15693_DSFID])
