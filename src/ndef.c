@@ -3564,8 +3564,8 @@ static struct near_ndef_message *build_mime_record(DBusMessageIter *msg)
 				 * message.
 				 */
 				DBusMessageIter payload_iter;
-				char *payload;
-				int payload_len;
+				char *payload = NULL;
+				int payload_len = 0;
 
 				DBG("mime string %s", mime_str);
 				dbus_message_iter_recurse(msg, &payload_iter);
