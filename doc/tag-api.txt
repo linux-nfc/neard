@@ -34,6 +34,15 @@ Method		void Deactivate()
 					 org.neard.Error.InvalidArguments
 					 org.neard.Error.NotSupported
 
+Method		array{byte} Transceive(array{byte} command)
+
+			Sends a raw command to the tag and returns the tag's
+			response.
+
+			Possible Errors: org.neard.InProgress
+					 org.neard.Error.InvalidArguments
+					 org.neard.Error.Failed
+
 Properties	string Type [readonly]
 
 			The NFC tag type.
