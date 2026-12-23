@@ -402,7 +402,7 @@ static DBusMessage *set_property(DBusConnection *conn,
 	type = dbus_message_iter_get_arg_type(&value);
 
 	if (g_str_equal(name, "Enabled") == TRUE) {
-		bool enabled;
+		dbus_bool_t enabled;
 
 		if (type != DBUS_TYPE_BOOLEAN)
 			return __near_error_invalid_arguments(msg);

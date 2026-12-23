@@ -316,8 +316,10 @@ static struct carrier_data *parse_reply(DBusMessage *reply)
 			void *oob_data;
 
 			/* prefer EIR over nokia.com:bt */
-			if (c_data->type == BT_MIME_V2_1)
+			if (c_data->type == BT_MIME_V2_1) {
+				dbus_message_iter_next(&data);
 				continue;
+			}
 
 			dbus_message_iter_recurse(&value, &array);
 			dbus_message_iter_get_fixed_array(&array, &oob_data,
@@ -336,9 +338,17 @@ static struct carrier_data *parse_reply(DBusMessage *reply)
 			if (var != DBUS_TYPE_ARRAY)
 				goto failed;
 
+			if (dbus_message_iter_get_element_type(&value) !=
+							DBUS_TYPE_BYTE)
+				goto failed;
+
 			dbus_message_iter_recurse(&value, &array);
 			dbus_message_iter_get_fixed_array(&array, &oob_data,
 									&size);
+
+			if (size > UINT8_MAX)
+				goto failed;
+
 			memcpy(c_data->data, oob_data, size);
 			c_data->size = size;
 			c_data->type = WIFI_WSC_MIME;
