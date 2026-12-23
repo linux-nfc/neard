@@ -316,8 +316,10 @@ static struct carrier_data *parse_reply(DBusMessage *reply)
 			void *oob_data;
 
 			/* prefer EIR over nokia.com:bt */
-			if (c_data->type == BT_MIME_V2_1)
+			if (c_data->type == BT_MIME_V2_1) {
+				dbus_message_iter_next(&data);
 				continue;
+			}
 
 			dbus_message_iter_recurse(&value, &array);
 			dbus_message_iter_get_fixed_array(&array, &oob_data,
