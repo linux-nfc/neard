@@ -301,6 +301,9 @@ static struct carrier_data *parse_reply(DBusMessage *reply)
 			if (var != DBUS_TYPE_ARRAY)
 				goto failed;
 
+			if (dbus_message_iter_get_element_type(&value) != DBUS_TYPE_BYTE)
+				goto failed;
+
 			dbus_message_iter_recurse(&value, &array);
 			dbus_message_iter_get_fixed_array(&array, &oob_data,
 									&size);
@@ -320,6 +323,12 @@ static struct carrier_data *parse_reply(DBusMessage *reply)
 				dbus_message_iter_next(&data);
 				continue;
 			}
+
+			if (var != DBUS_TYPE_ARRAY)
+				goto failed;
+
+			if (dbus_message_iter_get_element_type(&value) != DBUS_TYPE_BYTE)
+				goto failed;
 
 			dbus_message_iter_recurse(&value, &array);
 			dbus_message_iter_get_fixed_array(&array, &oob_data,
