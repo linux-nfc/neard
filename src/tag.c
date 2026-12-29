@@ -571,10 +571,58 @@ static DBusMessage *deactivate_tag(DBusConnection *conn,
 	return g_dbus_create_reply(msg, DBUS_TYPE_INVALID);
 }
 
+static int transeive_cb(uint8_t *resp, int length, void *data)
+{
+	struct near_tag *tag = data;
+	DBusConnection *conn;
+
+	if (!tag || !tag->write_msg)
+		return -ENODEV;
+
+	conn = near_dbus_get_connection();
+
+	if (conn)
+		g_dbus_send_reply(conn, tag->write_msg, DBUS_TYPE_ARRAY, DBUS_TYPE_BYTE,
+						  &resp, length, DBUS_TYPE_INVALID);
+
+	dbus_message_unref(tag->write_msg);
+	tag->write_msg = NULL;
+
+	return 0;
+}
+
+static DBusMessage *transceive(DBusConnection *conn, DBusMessage *msg, void *data)
+{
+	struct near_tag *tag = data;
+	uint8_t *command;
+	size_t command_len;
+	int err;
+
+	if (tag->write_msg)
+		return __near_error_in_progress(msg);
+
+	if (!dbus_message_get_args(msg, NULL, DBUS_TYPE_ARRAY, DBUS_TYPE_BYTE, &command,
+		&command_len, DBUS_TYPE_INVALID))
+		return __near_error_invalid_arguments(msg);
+
+	tag->write_msg = dbus_message_ref(msg);
+	err = near_adapter_send(tag->adapter_idx, command, command_len, transeive_cb, data, NULL);
+
+	if (err < 0) {
+		dbus_message_unref(tag->write_msg);
+		tag->write_msg = NULL;
+		return __near_error_failed(msg, -err);
+	}
+
+	return NULL;
+}
+
 static const GDBusMethodTable tag_methods[] = {
 	{ GDBUS_ASYNC_METHOD("Write", GDBUS_ARGS({"attributes", "a{sv}"}),
 							NULL, write_ndef) },
 	{ GDBUS_METHOD("Deactivate", NULL, NULL, deactivate_tag) },
+	{ GDBUS_ASYNC_METHOD("Transceive", GDBUS_ARGS({"data", "ay"}),
+						 GDBUS_ARGS({"response", "ay"}), transceive) },
 	{ },
 };
 
