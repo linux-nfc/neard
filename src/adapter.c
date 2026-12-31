@@ -691,7 +691,7 @@ static void tag_read_cb(uint32_t adapter_idx, uint32_t target_idx, int status)
 	if (!adapter)
 		return;
 
-	if (status < 0) {
+	if (adapter->tag_sock == -1 || !adapter->tag_link) {
 		near_adapter_disconnect(adapter->idx);
 		if (adapter->constant_poll)
 			__near_adapter_start_poll(adapter);
